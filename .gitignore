@@ -1,0 +1,21 @@
+# Build
+target/
+docs/doxygen/
+
+# Credenciales y datos locales (NUNCA subir)
+.env
+data/
+*.db
+*.mv.db
+*.trace.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Wrapper descargado automáticamente
+.mvn/wrapper/maven-wrapper.jar

@@ -1,0 +1,22 @@
+{
+  "plugins": [
+    { "id": "fast",    "className": "edu.proyecto.texto.plugins.FastStrategy" },
+    { "id": "safe",    "className": "edu.proyecto.texto.plugins.SafeStrategy" },
+    { "id": "precise", "className": "edu.proyecto.texto.plugins.PreciseStrategy" },
+    { "id": "flaky",   "className": "edu.proyecto.texto.plugins.FlakyStrategy" }
+  ],
+  "fallbackStrategy": "safe",
+  "routing": {
+    "precision": "precise",
+    "large": "fast",
+    "experimental": "flaky",
+    "defaultStrategy": "safe"
+  },
+  "thresholds": {
+    "largeTextChars": 100000,
+    "highLatencyMs": 50.0,
+    "maxPreciseChars": 500000,
+    "maxFailureStreak": 2,
+    "windowSize": 10
+  }
+}

@@ -1,0 +1,26 @@
+sequenceDiagram
+autonumber
+actor U as Usuario
+participant L as Main (launcher)
+participant E as AdaptiveEngine
+participant M as MetricsMonitor
+participant S as StrategySelector
+participant P as Strategy (Java o Scala)
+participant R as ExecutionRepository (JDBC)
+
+U->>L: analyze --text "..." --mode experimental
+L->>E: process(text, mode)
+E->>M: snapshot()
+M-->>E: MetricsSnapshot (latencia, rachas)
+E->>S: select(Context, registry)
+S-->>E: Decision(flaky, regla ExperimentalMode)
+E->>P: execute(text)  [flaky]
+P-->>E: Failure("módulo experimental no disponible")
+E->>M: record(fallo)
+E->>R: save(fallo)  (vía ExecutionListener)
+E->>P: execute(text)  [safe = respaldo]
+P-->>E: Success(TextAnalysis)
+E->>M: record(éxito)
+E->>R: save(éxito)
+E-->>L: Outcome(decision, result, attempts, fallbackUsed=true)
+L-->>U: resultado + motivo + intentos

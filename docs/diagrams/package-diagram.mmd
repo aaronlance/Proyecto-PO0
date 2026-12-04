@@ -1,0 +1,12 @@
+flowchart BT
+  api[plugin-api]
+  dom[domain] --> api
+  pj[plugins-java] --> api
+  ps[plugins-scala] --> api
+  core[adaptive-core] --> dom
+  core --> api
+  per[persistence] --> dom
+  launch[launcher] --> core
+  launch --> per
+  launch -. runtime .-> pj
+  launch -. runtime .-> ps

@@ -1,0 +1,13 @@
+flowchart LR
+  A[1 Entrada<br/>texto + modo] --> B[2 Monitor<br/>latencia · rachas de fallo]
+  B --> C{3 Reglas por prioridad}
+  C -->|PrecisionMode| P3[precise · Scala]
+  C -->|ExperimentalMode| P4[flaky · Java]
+  C -->|HighLoad: texto grande o lento| P1[fast · Java]
+  C -->|Default| P2[safe · Java]
+  P1 & P2 & P3 & P4 --> D[4 Reflection<br/>cargado y validado al inicio]
+  D --> E[5 Resultado TextAnalysis]
+  E --> F[6 Registro<br/>decisión + motivo]
+  F --> G[(7 JDBC H2<br/>+ JSON config)]
+  P4 -. falla .-> P2
+  G -. historial .-> B

@@ -1,0 +1,152 @@
+classDiagram
+direction TB
+
+namespace plugin_api {
+  class Strategy~I,O~ {
+    <<interface>>
+    +id() String
+    +supports(Context) boolean
+    +execute(I) Result~O~
+  }
+  class AbstractTextStrategy {
+    <<abstract>>
+    -String id
+    +id() String
+    +supports(Context) boolean
+    +execute(String) Result~TextAnalysis~
+    #analyze(String)* TextAnalysis
+    #requireText(String)$ String
+  }
+  class Result~O~ {
+    <<sealed interface>>
+    +strategyId() String
+    +elapsedMs() double
+    +isSuccess() boolean
+    +map(Function) Result~R~
+  }
+  class Context {
+    <<record>>
+    int textLength
+    ProcessingMode mode
+    MetricsSnapshot metrics
+  }
+  class MetricsSnapshot {
+    <<record>>
+    double avgLatencyMs
+    int sampleSize
+    Map failureStreaks
+  }
+  class TextAnalysis {
+    <<record>>
+    chars, words, lines, sentences
+    topWords, readability, notes
+  }
+  class PluginInfo {
+    <<annotation>>
+    id, description, version, language
+  }
+}
+
+namespace plugins {
+  class FastStrategy
+  class SafeStrategy
+  class FlakyStrategy
+  class PreciseStrategy {
+    <<Scala 3>>
+  }
+}
+
+namespace domain {
+  class SelectionRule {
+    <<interface>>
+    +name() String
+    +priority() int
+    +evaluate(Context) Optional~Proposal~
+  }
+  class AbstractSelectionRule {
+    <<abstract>>
+    #applies(Context)* boolean
+    #explain(Context)* String
+  }
+  class PrecisionModeRule
+  class ExperimentalModeRule
+  class HighLoadRule
+  class DefaultRule
+  class ExecutionRecord {
+    <<record>>
+  }
+  class Decision {
+    <<record>>
+  }
+  class ExecutionRepository {
+    <<interface>>
+    +save() +findById() +findAll()
+    +findRecent() +findByStrategy()
+    +update() +delete() +deleteAll()
+  }
+}
+
+namespace adaptive_core {
+  class AdaptiveEngine {
+    +process(String, ProcessingMode) Outcome
+    +addListener(ExecutionListener)
+  }
+  class StrategySelector {
+    +select(Context, PluginRegistry) Decision
+  }
+  class MetricsMonitor {
+    +record(ExecutionRecord)
+    +snapshot() MetricsSnapshot
+    +preload(Collection)
+  }
+  class PluginLoader {
+    +load(String, String) LoadedPlugin
+  }
+  class PluginRegistry
+  class ExecutionListener {
+    <<functional interface>>
+  }
+  class AdaptiveConfig {
+    <<record, JSON>>
+  }
+  class Outcome {
+    <<record>>
+  }
+}
+
+namespace persistence {
+  class JdbcExecutionRepository
+  class DbConfig {
+    <<record>>
+  }
+}
+
+Strategy <|.. AbstractTextStrategy
+AbstractTextStrategy <|-- FastStrategy
+AbstractTextStrategy <|-- SafeStrategy
+AbstractTextStrategy <|-- FlakyStrategy
+AbstractTextStrategy <|-- PreciseStrategy
+AbstractTextStrategy ..> Result : produce
+AbstractTextStrategy ..> TextAnalysis
+Context --> MetricsSnapshot
+SelectionRule <|.. AbstractSelectionRule
+AbstractSelectionRule <|-- PrecisionModeRule
+AbstractSelectionRule <|-- ExperimentalModeRule
+AbstractSelectionRule <|-- HighLoadRule
+AbstractSelectionRule <|-- DefaultRule
+AdaptiveEngine *-- StrategySelector
+AdaptiveEngine *-- MetricsMonitor
+AdaptiveEngine *-- PluginRegistry
+AdaptiveEngine o-- ExecutionListener
+AdaptiveEngine ..> Outcome
+StrategySelector o-- SelectionRule
+StrategySelector ..> Decision
+PluginRegistry o-- Strategy
+PluginLoader ..> PluginInfo : lee por Reflection
+PluginLoader ..> Strategy : instancia
+PluginRegistry ..> PluginLoader
+AdaptiveEngine ..> AdaptiveConfig : create()
+MetricsMonitor ..> ExecutionRecord
+ExecutionRepository <|.. JdbcExecutionRepository
+JdbcExecutionRepository --> DbConfig
+JdbcExecutionRepository ..> ExecutionRecord
